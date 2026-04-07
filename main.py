@@ -1,8 +1,21 @@
 import pdfplumber
 import json
 import os
-
+import pdfplumber
+import json
+import arabic_reshaper
+from bidi.algorithm import get_display
 # Define the folder containing your books
+
+def fix_arabic(text):
+    if not text:
+        return ""
+    # 1. Reshape the characters so they connect correctly
+    reshaped_text = arabic_reshaper.reshape(text)
+    # 2. Fix the direction (Right-to-Left)
+    bidi_text = get_display(reshaped_text)
+    return bidi_text
+
 folder_path = './'
 all_books_data = ["2.pdf"]
 
@@ -22,6 +35,7 @@ for filename in os.listdir(folder_path):
             metadata_pages = pdf.pages[:2]
             for page in metadata_pages:
                 text = page.extract_text()
+                text = fix_arabic(text)
                 if text:
                     book_entry["metadata_header"] += text + "\n"
 
@@ -29,6 +43,7 @@ for filename in os.listdir(folder_path):
             content_pages = pdf.pages[2:]
             for i, page in enumerate(content_pages):
                 text = page.extract_text()
+                text = fix_arabic(text)
                 # Page number is index + 3 (since we started at the 3rd page)
                 book_entry["pages"].append({
                     "page_number": i + 3,
